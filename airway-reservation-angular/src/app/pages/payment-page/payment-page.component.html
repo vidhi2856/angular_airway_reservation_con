@@ -1,0 +1,164 @@
+<div class="payment-page">
+    <div class="container">
+        <div class="form-card">
+            <div class="form-header">
+                <div>
+                    <h2>Complete Your Payment</h2>
+                    <p>Choose your preferred payment method below</p>
+                </div>
+                <div style="display: flex; gap: 12px; align-items: center;">
+                    <span class="status-badge" [ngClass]="getStatusClass(status)">
+                        {{ status.toLowerCase() === 'paid' ? 'SUCCESS' : 'PENDING' }}
+                    </span>
+                    <div class="ssl-badge">256-bit SSL Secured</div>
+                </div>
+            </div>
+
+            <div class="tabs">
+                <button [class.active]="activeTab === 'card'" (click)="activeTab = 'card'">Card</button>
+                <button [class.active]="activeTab === 'upi'" (click)="activeTab = 'upi'">UPI</button>
+                <button [class.active]="activeTab === 'bank'" (click)="activeTab = 'bank'">Bank Transfer</button>
+            </div>
+
+            @if (activeTab === 'card') {
+            <div class="section">
+                <div class="field">
+                    <label>Cardholder Name</label>
+                    <input [(ngModel)]="card.name" placeholder="Enter name as printed on card" />
+                </div>
+                <div class="field">
+                    <label>Card Number</label>
+                    <input [(ngModel)]="card.number" (ngModelChange)="formatCardNumber($event)"
+                        placeholder="1234 5678 9012 3456" />
+                </div>
+                <div class="grid2">
+                    <div class="field">
+                        <label>Expiry Date</label>
+                        <input [(ngModel)]="card.expiry" placeholder="MM/YY" />
+                    </div>
+                    <div class="field">
+                        <label>CVV</label>
+                        <input [(ngModel)]="card.cvv" placeholder="123" />
+                    </div>
+                </div>
+                <label class="save-card"><input type="checkbox" [(ngModel)]="saveCard" /> Save this card for faster
+                    checkout (Optional)</label>
+            </div>
+            }
+
+            @if (activeTab === 'upi') {
+            <div class="section">
+                <div class="field">
+                    <label>UPI ID</label>
+                    <input [(ngModel)]="upiId" placeholder="username@upi" />
+                </div>
+                <p class="hint">We’ll simulate a successful UPI collect request for demo purposes.</p>
+            </div>
+            }
+
+            @if (activeTab === 'bank') {
+            <div class="section">
+                <div class="field">
+                    <label>Bank Reference Number</label>
+                    <input [(ngModel)]="bankRef" placeholder="Enter bank transfer reference" />
+                </div>
+                <p class="hint">Upload not required. For demo, we’ll auto-verify this transfer.</p>
+            </div>
+            }
+
+            @if (error) {
+            <div class="error">{{ error }}</div>
+            }
+            @if (message) {
+            <div class="success">{{ message }}</div>
+            }
+
+            <button class="pay-btn" [disabled]="loading || !booking" (click)="handlePay()">
+                {{ loading ? 'Processing...' : 'Pay ₹' + (amount | number:'1.2-2') }}
+            </button>
+
+            @if (message) {
+            <div class="post-pay-actions" style="margin-top: 12px;">
+                <button class="edit-btn"
+                    style="background:#e0f2fe; color:#0369a1; padding:8px 12px; border:none; border-radius:6px; cursor:pointer;"
+                    (click)="goToMyBookings()">
+                    Go to My Bookings
+                </button>
+            </div>
+            }
+
+            @if (booking) {
+            <div class="section" style="margin-top: 16px;">
+                <div class="summary-header" style="display:flex; justify-content:space-between; align-items:center;">
+                    <div>Current Payment Status</div>
+                    <span class="status-badge"
+                        [ngClass]="getStatusClass(justPaid ? 'paid' : (booking.paymentStatus || 'unpaid'))">
+                        {{ (justPaid ? 'paid' : (booking.paymentStatus || 'unpaid')).toLowerCase() === 'paid' ?
+                        'SUCCESS' : 'PENDING' }}
+                    </span>
+                </div>
+
+                @if (justPaid || (booking.paymentStatus + '').toLowerCase() === 'paid') {
+                <div style="margin-top: 10px; display:flex; gap:8px; flex-wrap:wrap;">
+                    <button class="edit-btn"
+                        style="background:#e0f2fe; color:#0369a1; padding:8px 12px; border:none; border-radius:6px; cursor:pointer;"
+                        (click)="openTicket(false)">View Ticket</button>
+                    <button class="add-btn"
+                        style="background:#f0fdf4; color:#15803d; padding:8px 12px; border:none; border-radius:6px; cursor:pointer;"
+                        (click)="openTicket(true)">Download Ticket</button>
+                </div>
+                } @else {
+                <div style="margin-top: 8px; color:#6b7280; font-size: 13px;">Complete the payment to view and download
+                    your ticket.</div>
+                }
+            </div>
+            }
+
+            <div class="support">
+                <div class="support-title">Security & Support</div>
+                <ul>
+                    <li>Your payment data is encrypted with bank‑grade security</li>
+                    <li>Instant confirmation for card and UPI payments</li>
+                    <li>24/7 customer support for payment assistance</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="aside">
+            <div class="summary-card">
+                <div class="summary-header">Payment Summary</div>
+                <div class="summary-amount">₹{{ amount | number:'1.2-2' }}</div>
+                <div class="summary-row"><span>Passengers</span><span>{{ booking?.seats || booking?.passengers || 1
+                        }}</span></div>
+                <div class="summary-row"><span>Base Fare</span><span>₹{{ (amount * 0.82) | number:'1.2-2' }}</span>
+                </div>
+                <div class="summary-row"><span>Taxes & Fees</span><span>₹{{ (amount * 0.15) | number:'1.2-2' }}</span>
+                </div>
+                <div class="summary-row"><span>Convenience Fee</span><span>₹{{ (amount * 0.03) | number:'1.2-2'
+                        }}</span></div>
+                <div class="summary-divider"></div>
+                <div class="summary-row total"><span>Total Amount</span><span class="total-text">₹{{ amount |
+                        number:'1.2-2' }}</span></div>
+            </div>
+
+            <div class="trip">
+                <div class="route" style="flex-direction: column;">
+                    @if (booking) {
+                    <div style="display:flex; justify-content:space-between;">{{ booking.flight?.origin || '—' }} → {{
+                        booking.flight?.destination || '—' }}</div>
+                    <div class="date">{{ booking.flight?.departureTime | date }}</div>
+                    <div style="margin-top: 6px;">
+                        <small>Status:&nbsp;
+                            <span class="status-badge" [ngClass]="getStatusClass(status)">
+                                {{ status.toLowerCase() === 'paid' ? 'SUCCESS' : 'PENDING' }}
+                            </span>
+                        </small>
+                    </div>
+                    } @else {
+                    <div>Loading booking...</div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

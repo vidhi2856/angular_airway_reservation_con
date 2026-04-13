@@ -1,0 +1,68 @@
+<div class="contact-page">
+    <!-- Hero Section with Background -->
+    <div class="hero-section">
+        <div class="overlay">
+            <h1>Contact Us</h1>
+            <p>We’re here to assist you anytime, anywhere!</p>
+        </div>
+    </div>
+
+    <!-- Info Section -->
+    <div class="contact-container">
+        <div class="info-section">
+            <div class="info-card">
+                <i class="fas fa-clock"></i>
+                <h3>Working Hours</h3>
+                <p>24/7 Hours</p>
+            </div>
+
+            <div class="info-card">
+                <i class="fas fa-map-marker-alt"></i>
+                <h3>Location</h3>
+                <p>Melbourne, Victoria, Australia</p>
+            </div>
+
+            <div class="info-card">
+                <i class="fas fa-envelope"></i>
+                <h3>Email Address</h3>
+                <p>info@bairways.com</p>
+            </div>
+        </div>
+
+        <!-- Contact Form -->
+        <div class="form-section">
+            <h2>Get In Touch</h2>
+
+            @if (success) {
+            <div class="success-message">
+                {{ success }}
+            </div>
+            }
+
+            @if (error) {
+            <div class="error-message">
+                {{ error }}
+            </div>
+            }
+
+            <div class="form-wrapper">
+                <form (ngSubmit)="handleSubmit()">
+                    <div class="form-grid">
+                        <input type="text" name="name" placeholder="Your Name" [(ngModel)]="formData.name" required />
+                        <input type="email" name="email" placeholder="Your Email" [(ngModel)]="formData.email"
+                            required />
+                        <input type="text" name="subject" class="full" placeholder="Subject"
+                            [(ngModel)]="formData.subject" required />
+                        <textarea rows="5" name="message" class="full" placeholder="Your Message"
+                            [(ngModel)]="formData.message" required></textarea>
+                    </div>
+                    <div style="margin-top: 12px;">
+                        <button type="submit" [disabled]="loading">
+                            {{ loading ? 'Sending...' : 'Send Message' }}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

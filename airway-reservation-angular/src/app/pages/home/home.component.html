@@ -1,0 +1,186 @@
+<!-- Hero Section -->
+<section class="hero">
+    <video autoplay muted loop playsinline class="hero-video">
+        <source src="/assets/back_video.mp4" type="video/mp4">
+    </video>
+    <div class="hero-overlay">
+        <div class="hero-content">
+            <h1>
+                BOOK YOUR AIR<br />TICKET EASY & FAST
+            </h1>
+            <p>
+                Stop Searching. Start Traveling. The airline that’s different and better. <br />
+                Register with Us to Enjoy Amazing Discounts on Bookings!
+            </p>
+            <div class="hero-buttons">
+                <a routerLink="/about">
+                    <button class="btn-primary">ABOUT US</button>
+                </a>
+                <a routerLink="/contact">
+                    <button class="btn-outline">CONTACT US</button>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="search-section">
+    <div class="search-box">
+        <select name="origin" [(ngModel)]="searchData.origin">
+            <option value="">--Select FROM Airport--</option>
+            <option value="New York">New York</option>
+            <option value="Los Angeles">Los Angeles</option>
+            <option value="Chicago">Chicago</option>
+            <option value="Miami">Miami</option>
+            <option value="Seattle">Seattle</option>
+            <option value="Boston">Boston</option>
+        </select>
+        <select name="destination" [(ngModel)]="searchData.destination">
+            <option value="">--Select TO Airport--</option>
+            <option value="New York">New York</option>
+            <option value="Los Angeles">Los Angeles</option>
+            <option value="Chicago">Chicago</option>
+            <option value="Miami">Miami</option>
+            <option value="Seattle">Seattle</option>
+            <option value="Boston">Boston</option>
+        </select>
+        <input type="date" name="date" [(ngModel)]="searchData.date" />
+        <button class="btn-search" (click)="handleSearch()">SEARCH</button>
+    </div>
+</div>
+
+<!-- Features Section -->
+<section class="features-section">
+    <div class="feature-card">
+        <div class="icon-circle">📍</div>
+        <h3>Fast & Easy Booking</h3>
+        <p>
+            Search for a flight, pick the seats as you wish, complete the payment. It’s that easy!
+        </p>
+    </div>
+    <div class="feature-card">
+        <div class="icon-circle">🌐</div>
+        <h3>Any Time Any Where</h3>
+        <p>
+            Taking you to destinations all around the globe everyday. We’re Going Places!
+        </p>
+    </div>
+    <div class="feature-card">
+        <div class="icon-circle">🎧</div>
+        <h3>24/7 Support</h3>
+        <p>
+            24/7 online support for your questions and concerns. More than just flying!
+        </p>
+    </div>
+</section>
+
+<!-- About Section -->
+<section class="about-section">
+    <div class="about-container">
+        <div class="about-image">
+            <img src="assets/plane6.jpg" alt="Plane" />
+        </div>
+        <div class="about-content">
+            <h2>We Are RVM Airways</h2>
+            <p>
+                RVM Airways is an independant functioning, subsidiary of Virgin Airlines.
+            </p>
+            <p>
+                RVM Airways, one of the fastest growing airlines in the world, first began flying in 2017
+                and currently we are flying to more than 10 destinations all around the globe.
+                Within the past three years we have taken more than 50,000 passengers on a journey
+                of like no other. Come see what you've been missing. We at RVM Airways always go the
+                extra mile to make RVM Airways your best experience. Last year RVM Airways was awarded
+                the "Most Outstanding Service" Award by BIA-Colombo.
+            </p>
+            <a routerLink="/about">
+                <button class="btn-discover">DISCOVER MORE</button>
+            </a>
+        </div>
+    </div>
+</section>
+
+<div class="upcoming-flights-section">
+    <h2>Upcoming Flights</h2>
+    <div class="flights-container">
+
+        <div class="flight-card">
+            <img src="assets/card1.jpg" alt="flight" class="flight-img" />
+            <div class="flight-info">
+                <h3>New York (JFK) → London (LHR)</h3>
+                <p>Date: 2025-08-20</p>
+                <p>Time: 10:00 AM</p>
+                <p>Duration: 7h 30m</p>
+            </div>
+        </div>
+
+        <div class="flight-card">
+            <img src="assets/card2.jpg" alt="flight" class="flight-img" />
+            <div class="flight-info">
+                <h3>Paris (CDG) → Tokyo (NRT)</h3>
+                <p>Date: 2025-08-22</p>
+                <p>Time: 2:00 PM</p>
+                <p>Duration: 12h 15m</p>
+            </div>
+        </div>
+
+        <div class="flight-card">
+            <img src="assets/card3.jpg" alt="flight" class="flight-img" />
+            <div class="flight-info">
+                <h3>Dubai (DXB) → Sydney (SYD)</h3>
+                <p>Date: 2025-08-25</p>
+                <p>Time: 9:00 AM</p>
+                <p>Duration: 14h 50m</p>
+            </div>
+        </div>
+
+        <div class="flight-card">
+            <img src="assets/card4.jpg" alt="flight" class="flight-img" />
+            <div class="flight-info">
+                <h3>Mumbai (BOM) → Singapore (SIN)</h3>
+                <p>Date: 2025-08-28</p>
+                <p>Time: 6:00 PM</p>
+                <p>Duration: 5h 30m</p>
+            </div>
+        </div>
+
+        <div class="flight-card">
+            <img src="assets/card5.jpg" alt="flight" class="flight-img" />
+            <div class="flight-info">
+                <h3>Los Angeles (LAX) → Chicago (ORD)</h3>
+                <p>Date: 2025-08-30</p>
+                <p>Time: 11:00 AM</p>
+                <p>Duration: 4h 00m</p>
+            </div>
+        </div>
+
+        <div class="flight-card">
+            <img src="assets/card6.jpg" alt="flight" class="flight-img" />
+            <div class="flight-info">
+                <h3>London (LHR) → Rome (FCO)</h3>
+                <p>Date: 2025-09-01</p>
+                <p>Time: 8:00 AM</p>
+                <p>Duration: 3h 15m</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Full Width Happy Passengers Section -->
+<section class="full-width-section">
+    <div class="image-container">
+        <img src="assets/plane5.jpg" alt="Airplane" />
+    </div>
+    <div class="content-container">
+        <h2>
+            Our Happy <span>Passengers</span>
+        </h2>
+        <p class="sub-text">
+            Are You a Registered Customer of B Airways? We are happy to hear your
+            feedback through our Review Page! Register with us to give your reviews.
+        </p>
+        <p class="review-text">
+            No Reviews Yet. Add your views and suggestions to improve our service. Thank you.
+        </p>
+    </div>
+</section>

@@ -1,0 +1,28 @@
+<div class="destinations-container">
+    <div class="header-section">
+        <h1>Popular Destinations</h1>
+        <p>Explore the world with our most loved flight routes.</p>
+    </div>
+
+    <div class="destinations-grid">
+        @for (dest of destinations(); track dest._id) {
+        <div class="destination-card">
+            <div class="image-wrapper">
+                <img [src]="dest.image.startsWith('http') || dest.image.startsWith('data:image/') ? dest.image : 'assets/images/placeholder.jpg'"
+                    [alt]="dest.city">
+                <div class="price-tag">From ${{ dest.price }}</div>
+            </div>
+            <div class="content">
+                <div class="location">
+                    <h3>{{ dest.city }}</h3>
+                    <span class="country">{{ dest.country }}</span>
+                </div>
+                <p class="description">{{ dest.description }}</p>
+                <button class="book-btn" [routerLink]="['/search']" [queryParams]="{destination: dest.city}">
+                    Find Flights
+                </button>
+            </div>
+        </div>
+        }
+    </div>
+</div>

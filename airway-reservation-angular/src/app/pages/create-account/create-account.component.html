@@ -1,0 +1,56 @@
+<div class="auth-gradient">
+    <div class="auth-card">
+        <h2 class="auth-title">Sign Up</h2>
+
+        @if (error) {
+        <div class="auth-error">{{ error }}</div>
+        }
+        @if (success) {
+        <div class="auth-success">{{ success }}</div>
+        }
+
+        <form (ngSubmit)="handleSubmit()" class="auth-form">
+            <label class="auth-label">Full Name</label>
+            <input class="auth-input" type="text" placeholder="Your Name" name="name" [(ngModel)]="form.name"
+                required />
+
+            <label class="auth-label">Email address</label>
+            <input class="auth-input" type="email" placeholder="you@example.com" name="email" [(ngModel)]="form.email"
+                required />
+
+            <label class="auth-label">Phone Number</label>
+            <input class="auth-input" type="tel" placeholder="+1 234 567 890" name="phone" [(ngModel)]="form.phone" />
+
+            <label class="auth-label">Password</label>
+            <input class="auth-input" type="password" placeholder="••••••••" name="password" [(ngModel)]="form.password"
+                required />
+
+            <div class="auth-row">
+                <span class="auth-label">Signup as</span>
+                <div class="auth-radio-group">
+                    <label class="auth-radio">
+                        <input type="radio" name="role" value="user" [(ngModel)]="roleChoice" />
+                        User
+                    </label>
+                    <label class="auth-radio">
+                        <input type="radio" name="role" value="admin" [(ngModel)]="roleChoice" />
+                        Admin
+                    </label>
+                </div>
+            </div>
+
+            <label class="auth-remember">
+                <input type="checkbox" name="terms" [(ngModel)]="form.terms" required />
+                I agree to the Terms & Conditions
+            </label>
+
+            <button type="submit" class="auth-button" [disabled]="loading">
+                {{ loading ? "Creating..." : "Create Account" }}
+            </button>
+        </form>
+
+        <p class="auth-switch">
+            Already have an account? <a routerLink="/login">Login</a>
+        </p>
+    </div>
+</div>

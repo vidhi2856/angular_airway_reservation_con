@@ -1,0 +1,550 @@
+<div class="admin-dashboard">
+    <div class="admin-sidebar">
+        <div class="admin-header">
+            <h2>Admin Panel</h2>
+            <div class="admin-info">
+                <div class="admin-avatar">A</div>
+                <div>
+                    <p>{{ auth.user()?.name }}</p>
+                    <small>Administrator</small>
+                </div>
+            </div>
+        </div>
+
+        <nav class="admin-nav">
+            <button [class.active]="activeTab === 'profile'" (click)="setActiveTab('profile')">🙍‍♂️ Profile</button>
+            <button [class.active]="activeTab === 'users'" (click)="setActiveTab('users')">👥 Users</button>
+            <button [class.active]="activeTab === 'flights'" (click)="setActiveTab('flights')">✈️ Flights</button>
+            <button [class.active]="activeTab === 'destinations'" (click)="setActiveTab('destinations')">🌍
+                Destinations</button>
+            <button [class.active]="activeTab === 'bookings'" (click)="setActiveTab('bookings')">📋 Bookings</button>
+            <button [class.active]="activeTab === 'payments'" (click)="setActiveTab('payments')">💳 Payments</button>
+            <button [class.active]="activeTab === 'contacts'" (click)="setActiveTab('contacts')">📝 Contact
+                Messages</button>
+            <button (click)="handleLogout()" class="logout-btn">🚪 Logout</button>
+        </nav>
+    </div>
+
+    <div class="admin-content">
+        @if (message) {
+        <div class="admin-message" [ngClass]="message.includes('Error') ? 'error' : 'success'">
+            {{ message }}
+            <button (click)="message = ''">×</button>
+        </div>
+        }
+
+        @if (initialLoading) {
+        <div class="loading-overlay" style="text-align: center; padding: 50px; color: #6b7280; font-size: 1.2rem;">
+            Loading dashboard data...
+        </div>
+        } @else {
+
+        @if (activeTab === 'users') {
+        <div class="users-section">
+            <div class="section-header">
+                <h2>User Management</h2>
+                <button class="add-btn" (click)="openModal('user')">+ Add User</button>
+            </div>
+            <div class="table-container">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Created</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (user of users; track user._id) {
+                        <tr>
+                            <td>{{ user.name }}</td>
+                            <td>{{ user.email }}</td>
+                            <td><span class="role-badge" [ngClass]="user.role">{{ user.role }}</span></td>
+                            <td><span class="status-badge" [ngClass]="user.isActive ? 'active' : 'inactive'">{{
+                                    user.isActive ? 'Active' : 'Inactive' }}</span></td>
+                            <td>{{ user.createdAt | date }}</td>
+                            <td>
+                                <button class="edit-btn" (click)="openModal('user', user)">Edit</button>
+                                <button class="delete-btn" (click)="handleDelete('user', user._id)">Delete</button>
+                            </td>
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        }
+
+        @if (activeTab === 'flights') {
+        <div class="flights-section">
+            <div class="section-header">
+                <h2>Flight Management</h2>
+                <button class="add-btn" (click)="openModal('flight')">+ Add Flight</button>
+            </div>
+            <div class="table-container">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Flight #</th>
+                            <th>Route</th>
+                            <th>Departure</th>
+                            <th>Price</th>
+                            <th>Seats</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (flight of flights; track flight._id) {
+                        <tr>
+                            <td>{{ flight.flightNumber }}</td>
+                            <td>{{ flight.origin }} → {{ flight.destination }}</td>
+                            <td>{{ flight.departureTime | date:'medium' }}</td>
+                            <td>${{ flight.price }}</td>
+                            <td>{{ flight.seatsAvailable }}</td>
+                            <td>
+                                <button class="edit-btn" (click)="openModal('flight', flight)">Edit</button>
+                                <button class="delete-btn" (click)="handleDelete('flight', flight._id)">Delete</button>
+                            </td>
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        }
+
+        @if (activeTab === 'destinations') {
+        <div class="destinations-section">
+            <div class="section-header">
+                <h2>Destination Management</h2>
+                <button class="add-btn" (click)="openModal('destination')">+ Add Destination</button>
+            </div>
+            <div class="table-container">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Image</th>
+                            <th>City</th>
+                            <th>Country</th>
+                            <th>Price</th>
+                            <th>Description</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (dest of destinations; track dest._id) {
+                        <tr>
+                            <td><img [src]="dest.image && (dest.image.startsWith('http') || dest.image.startsWith('data:image/')) ? dest.image : 'assets/images/placeholder.jpg'"
+                                    alt="{{ dest.city }}"
+                                    style="width: 50px; height: 35px; object-fit: cover; border-radius: 4px;"></td>
+                            <td>{{ dest.city }}</td>
+                            <td>{{ dest.country }}</td>
+                            <td>${{ dest.price }}</td>
+                            <td><small>{{ dest.description | slice:0:50 }}...</small></td>
+                            <td>
+                                <button class="edit-btn" (click)="openModal('destination', dest)">Edit</button>
+                                <button class="delete-btn"
+                                    (click)="handleDelete('destination', dest._id)">Delete</button>
+                            </td>
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        }
+
+        @if (activeTab === 'bookings') {
+        <div class="bookings-section">
+            <h2>Booking Management</h2>
+            <div class="table-container">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Booking ID</th>
+                            <th>User</th>
+                            <th>Flight</th>
+                            <th>Passengers</th>
+                            <th>Total Price</th>
+                            <th>Booking</th>
+                            <th>Payment</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (booking of bookings; track booking._id) {
+                        <tr>
+                            <td>#{{ booking._id | slice:-6 }}</td>
+                            <td>{{ booking.user?.name || 'N/A' }}</td>
+                            <td>{{ booking.flight?.flightNumber || 'N/A' }}</td>
+                            <td>{{ booking.seats }}</td>
+                            <td>${{ booking.totalPrice }}</td>
+                            <td><span class="status-badge" [ngClass]="booking.status">{{ booking.status }}</span></td>
+                            <td>
+                                <span class="status-badge" [ngClass]="bookingPaymentBadgeClass(booking.paymentStatus)">
+                                    {{ booking.paymentStatus === 'paid' ? 'SUCCESS' : (booking.paymentStatus ===
+                                    'refunded' ? 'REFUNDED' : 'PENDING') }}
+                                </span>
+                            </td>
+                            <td>{{ booking.createdAt | date }}</td>
+                            <td>
+                                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                    <button class="edit-btn" (click)="openModal('booking', booking)">Update</button>
+                                    @if (booking.paymentStatus === 'paid') {
+                                    <button class="delete-btn" (click)="handleRefundBooking(booking._id)"
+                                        [disabled]="refundLoadingId === booking._id">
+                                        {{ refundLoadingId === booking._id ? 'Refunding...' : 'Refund' }}
+                                    </button>
+                                    }
+                                    <button class="delete-btn"
+                                        (click)="handleDelete('booking', booking._id)">Delete</button>
+                                </div>
+                            </td>
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        }
+
+        @if (activeTab === 'payments') {
+        <div class="payments-section">
+            <div class="section-header">
+                <h2>Payments</h2>
+                <div style="color: #6b7280; font-size: 14px;">All flight payments with details</div>
+            </div>
+            <div class="table-container">
+                <table class="admin-table" style="margin-top: 8px;">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Status</th>
+                            <th>User</th>
+                            <th>Booking</th>
+                            <th>Flight</th>
+                            <th>Route</th>
+                            <th>Seats</th>
+                            <th>Amount</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (p of getCombinedPayments(); track p._id) {
+                        <tr>
+                            <td>{{ p.createdAt | date }}</td>
+                            <td>{{ p.createdAt | date:'shortTime' }}</td>
+                            <td><span class="status-badge" [ngClass]="p.status || 'pending'">{{
+                                    paymentStatusLabel(p.status) }}</span></td>
+                            <td>
+                                {{ p.userId?.name || p.bookingId?.user?.name || '-' }}<br />
+                                <small>{{ p.userId?.email || p.bookingId?.user?.email || '' }}</small>
+                            </td>
+                            <td>#{{ p.bookingId?._id | slice:-6 || '-' }}</td>
+                            <td>{{ p.bookingId?.flight?.flightNumber || 'N/A' }}</td>
+                            <td><small>{{ p.bookingId?.flight?.origin || '-' }} → {{ p.bookingId?.flight?.destination ||
+                                    '-' }}</small></td>
+                            <td>{{ p.bookingId?.seats ?? '-' }}</td>
+                            <td>${{ p.amount ?? 0 }}</td>
+                            <td>
+                                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                    @if (isCompleted(p)) {
+                                    <button class="delete-btn" (click)="handleRefund(p._id)"
+                                        [disabled]="refundLoadingId === p._id">
+                                        {{ refundLoadingId === p._id ? 'Refunding...' : 'Refund' }}
+                                    </button>
+                                    } @else {
+                                    <button class="add-btn" (click)="handleMarkSuccess(p)"
+                                        [disabled]="captureLoadingId === p._id || (p.status === 'completed')">
+                                        {{ captureLoadingId === p._id ? 'Marking...' : 'Mark Success' }}
+                                    </button>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        }
+
+        @if (activeTab === 'contacts') {
+        <div class="contacts-section">
+            <h2>Contact Messages</h2>
+            <div class="table-container">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Message</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (contact of contacts; track contact._id) {
+                        <tr>
+                            <td>{{ contact.name }}</td>
+                            <td>{{ contact.email }}</td>
+                            <td>{{ contact.message | slice:0:50 }}{{ contact.message.length > 50 ? '...' : '' }}</td>
+                            <td>{{ contact.createdAt | date }}</td>
+                            <td>
+                                <span class="status-badge"
+                                    [ngClass]="{'status-confirmed': contact.status === 'responded', 'status-pending': contact.status !== 'responded'}">
+                                    {{ contact.status === 'responded' ? 'Responded' : 'Pending' }}
+                                </span>
+                            </td>
+                            <td>
+                                <button class="add-btn" (click)="openReplyModal(contact)">Reply</button>
+                                <button class="delete-btn" (click)="handleDelete('contact', contact._id)"
+                                    style="margin-left: 8px;">Delete</button>
+                            </td>
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        }
+
+        @if (activeTab === 'profile') {
+        <div class="profile-section">
+            <div class="section-header">
+                <h2>My Profile</h2>
+            </div>
+            <div class="profile-grid">
+                <form (ngSubmit)="handleProfileUpdate()" class="profile-form">
+                    <div class="form-group">
+                        <label>Name</label>
+                        <input type="text" [(ngModel)]="profileData.name" name="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" [(ngModel)]="profileData.email" name="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone</label>
+                        <input type="tel" [(ngModel)]="profileData.phone" name="phone">
+                    </div>
+                    <div class="form-group">
+                        <label>Address</label>
+                        <textarea rows="3" [(ngModel)]="profileData.address" name="address"></textarea>
+                    </div>
+                    <button type="submit" class="add-btn" [disabled]="loading">
+                        {{ loading ? 'Saving...' : 'Save Profile' }}
+                    </button>
+                </form>
+
+                <form (ngSubmit)="handleChangePassword()" class="profile-form">
+                    <div class="form-group">
+                        <label>Current Password</label>
+                        <input type="password" [(ngModel)]="pwdForm.currentPassword" name="currentPassword" required>
+                    </div>
+                    <div class="form-group">
+                        <label>New Password</label>
+                        <input type="password" [(ngModel)]="pwdForm.newPassword" name="newPassword" minlength="6"
+                            required>
+                    </div>
+                    <div class="form-group">
+                        <label>Confirm New Password</label>
+                        <input type="password" [(ngModel)]="pwdForm.confirmPassword" name="confirmPassword"
+                            minlength="6" required>
+                    </div>
+                    <button type="submit" class="add-btn" [disabled]="loading">
+                        {{ loading ? 'Updating...' : 'Change Password' }}
+                    </button>
+                </form>
+            </div>
+        </div>
+        }
+        } <!-- End of @else for loading -->
+    </div>
+
+    <!-- Modal -->
+    @if (showModal) {
+    <div class="modal-overlay" (click)="showModal = false">
+        <div class="modal-content" (click)="$event.stopPropagation()">
+            <div class="modal-header">
+                <h3>{{ selectedItem ? 'Edit' : 'Add' }} {{ modalType | titlecase }}</h3>
+                <button (click)="showModal = false">×</button>
+            </div>
+
+            @if (modalType === 'user') {
+            @if (modalError) {
+            <div
+                style="background-color: #fee2e2; color: #dc2626; padding: 12px; border-radius: 6px; margin-bottom: 16px; font-size: 14px;">
+                {{ modalError }}
+            </div>
+            }
+            <form (ngSubmit)="handleUserSubmit()">
+                <div class="form-group">
+                    <label>Name</label>
+                    <input type="text" [(ngModel)]="userForm.name" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" [(ngModel)]="userForm.email" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label>Password {{ selectedItem ? '(leave blank to keep unchanged)' : '' }}</label>
+                    <input type="password" [(ngModel)]="userForm.password" name="password" [required]="!selectedItem"
+                        minlength="6">
+                </div>
+                <div class="form-group">
+                    <label>Role</label>
+                    <select [(ngModel)]="userForm.role" name="role">
+                        <option value="user">User</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" [(ngModel)]="userForm.isActive" name="isActive">
+                        Active
+                    </label>
+                </div>
+                <button type="submit" [disabled]="loading">{{ loading ? 'Saving...' : 'Save' }}</button>
+            </form>
+            }
+
+            @if (modalType === 'flight') {
+            @if (modalError) {
+            <div
+                style="background-color: #fee2e2; color: #dc2626; padding: 12px; border-radius: 6px; margin-bottom: 16px; font-size: 14px;">
+                {{ modalError }}
+            </div>
+            }
+            <form (ngSubmit)="handleFlightSubmit()">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Flight Number</label>
+                        <input type="text" [(ngModel)]="flightForm.flightNumber" name="flightNumber" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Price ($)</label>
+                        <input type="number" [(ngModel)]="flightForm.price" name="price" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>From</label>
+                        <input type="text" [(ngModel)]="flightForm.origin" name="origin" required>
+                    </div>
+                    <div class="form-group">
+                        <label>To</label>
+                        <input type="text" [(ngModel)]="flightForm.destination" name="destination" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Departure Time</label>
+                        <input type="datetime-local" [(ngModel)]="flightForm.departureTime" name="departureTime"
+                            required>
+                    </div>
+                    <div class="form-group">
+                        <label>Arrival Time</label>
+                        <input type="datetime-local" [(ngModel)]="flightForm.arrivalTime" name="arrivalTime" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Available Seats</label>
+                        <input type="number" [(ngModel)]="flightForm.seatsAvailable" name="seatsAvailable" required>
+                    </div>
+                </div>
+                <button type="submit" [disabled]="loading">{{ loading ? 'Saving...' : 'Save' }}</button>
+            </form>
+            }
+
+
+
+            @if (modalType === 'destination') {
+            @if (modalError) {
+            <div
+                style="background-color: #fee2e2; color: #dc2626; padding: 12px; border-radius: 6px; margin-bottom: 16px; font-size: 14px;">
+                {{ modalError }}
+            </div>
+            }
+            <form (ngSubmit)="handleDestinationSubmit()">
+                <div class="form-group">
+                    <label>City</label>
+                    <input type="text" [(ngModel)]="destinationForm.city" name="city" required>
+                </div>
+                <div class="form-group">
+                    <label>Country</label>
+                    <input type="text" [(ngModel)]="destinationForm.country" name="country" required>
+                </div>
+                <div class="form-group">
+                    <label>Image (URL or File Media)</label>
+                    <input type="text" [(ngModel)]="destinationForm.image" name="image" placeholder="Image URL"
+                        required>
+                    <input type="file" (change)="onImageSelect($event)" accept="image/*" style="margin-top: 8px;">
+                    @if(destinationForm.image && destinationForm.image.startsWith('data:image')) {
+                    <div style="margin-top: 8px;"><img [src]="destinationForm.image"
+                            style="max-height: 80px; border-radius: 4px;" alt="Preview"></div>
+                    }
+                </div>
+                <div class="form-group">
+                    <label>Price ($)</label>
+                    <input type="number" [(ngModel)]="destinationForm.price" name="price" required>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea [(ngModel)]="destinationForm.description" name="description" rows="3" required></textarea>
+                </div>
+                <button type="submit" [disabled]="loading">{{ loading ? 'Saving...' : 'Save' }}</button>
+            </form>
+            }
+
+            @if (modalType === 'booking') {
+            <form (ngSubmit)="handleBookingSubmit()">
+                <div class="form-group">
+                    <label>Seats</label>
+                    <input type="number" [(ngModel)]="bookingForm.seats" name="seats" required>
+                </div>
+                <div class="form-group">
+                    <label>Status</label>
+                    <select [(ngModel)]="bookingForm.status" name="status">
+                        <option value="confirmed">Confirmed</option>
+                        <option value="pending">Pending</option>
+                        <option value="cancelled">Cancelled</option>
+                    </select>
+                </div>
+                <button type="submit" [disabled]="loading">{{ loading ? 'Saving...' : 'Save' }}</button>
+            </form>
+            }
+
+            @if (modalType === 'contactReply') {
+            @if (modalError) {
+            <div
+                style="background-color: #fee2e2; color: #dc2626; padding: 12px; border-radius: 6px; margin-bottom: 16px; font-size: 14px;">
+                {{ modalError }}
+            </div>
+            }
+            <div
+                style="margin-bottom: 15px; background: #f9fafb; padding: 12px; border-radius: 6px; font-size: 14px; color: #374151;">
+                <strong>Original Message from {{ selectedItem?.name }}:</strong><br>
+                <div style="margin-top: 8px; font-style: italic;">"{{ selectedItem?.message }}"</div>
+            </div>
+
+            <form (ngSubmit)="handleReplySubmit()">
+                <div class="form-group">
+                    <label>Your Reply Message</label>
+                    <textarea [(ngModel)]="replyMessage" name="replyMessage" rows="5"
+                        placeholder="Type your response to the user here..." required></textarea>
+                </div>
+                <button type="submit" [disabled]="loading">{{ loading ? 'Sending...' : 'Send Reply' }}</button>
+            </form>
+            }
+        </div>
+    </div>
+    }
+</div>

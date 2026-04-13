@@ -1,0 +1,46 @@
+<div class="auth-gradient">
+    <div class="auth-card">
+        <h2 class="auth-title">Login</h2>
+
+        @if (error()) {
+        <div class="auth-error">{{ error() }}</div>
+        }
+
+        <form (ngSubmit)="handleSubmit()" class="auth-form">
+            <label class="auth-label">Username</label>
+            <input type="email" placeholder="you@example.com" [(ngModel)]="email" name="email" required
+                class="auth-input" />
+
+            <label class="auth-label">Password</label>
+            <input type="password" placeholder="••••••••" [(ngModel)]="password" name="password" required
+                class="auth-input" />
+
+            <div class="auth-row">
+                <span class="auth-label">Login as</span>
+                <div class="auth-radio-group">
+                    <label class="auth-radio">
+                        <input type="radio" name="role" value="user" [(ngModel)]="roleChoice" />
+                        User
+                    </label>
+                    <label class="auth-radio">
+                        <input type="radio" name="role" value="admin" [(ngModel)]="roleChoice" />
+                        Admin
+                    </label>
+                </div>
+            </div>
+
+            <label class="auth-remember">
+                <input type="checkbox" [(ngModel)]="remember" name="remember" />
+                Remember me
+            </label>
+
+            <button type="submit" class="auth-button" [disabled]="loading()">
+                {{ loading() ? "Logging in..." : "Login" }}
+            </button>
+        </form>
+
+        <p class="auth-switch">
+            Don't have an account? <a routerLink="/create-account">Sign Up</a>
+        </p>
+    </div>
+</div>

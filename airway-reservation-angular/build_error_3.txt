@@ -1,0 +1,74 @@
+Application bundle generation failed. [6.180 seconds] - 2026-02-13T12:23:09.768Z
+
+node.exe : 
+[1m[31m[31mX [4
+1;31m[[41;97mERROR
+[41;31m][0m 
+[1mNG5002: 
+Unexpected closing 
+tag "div". It may 
+happen when the 
+tag has already 
+been closed by 
+another tag. For 
+more info see https
+://www.w3.org/TR/ht
+ml5/syntax.html#clo
+sing-elements-that-
+have-implied-end-ta
+gs[0m 
+[1m[35m[plugin an
+gular-compiler][0m
+At line:1 char:1
++ & "C:\Program Fil
+es\nodejs/node.exe"
+ "C:\Program Files\
+nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~
+    + CategoryInfo 
+             : No  
+  tSpecified: (   
+ [1m[31m[31mX    
+...r-compiler]    
+[0m:String) [    
+], RemoteExcep    
+tion
+    + FullyQualifi 
+   edErrorId : Na  
+  tiveCommandErr   
+ or
+ 
+
+    src/app/pages/f
+light-search/flight
+-search.component.h
+tml:117:4:
+[37m      117 ??? 
+    
+[32m</div>[37m
+          ???     
+[32m~~~~~~[0m
+
+  Error occurs in 
+the template of 
+component FlightSea
+rchComponent.
+
+    src/app/pages/f
+light-search/flight
+-search.component.t
+s:12:17:
+[37m      12 ???  
+   templateUrl: [3
+2m'./flight-search.
+component.html'[37
+m,
+         ???       
+           [32m~~~
+~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~[0m
+
+[39m[22m

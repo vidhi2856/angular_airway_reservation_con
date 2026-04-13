@@ -1,0 +1,57 @@
+@if (!isAdminRoute()) {
+<!-- 🔹 Top Bar -->
+<div class="top-bar">
+    <div class="top-right">
+        @if (!isHome) {
+        <a routerLink="/" class="book-btn">Back to Home</a>
+        }
+        <div class="auth-links">
+            @if (isAuthenticated()) {
+            <div class="auth-inline">
+                <a routerLink="/dashboard" class="welcome-link">Welcome, {{ user()?.name }}</a>
+                <button (click)="logout()" class="logout-link">Logout</button>
+            </div>
+            } @else {
+            <a routerLink="/login">Log In</a>
+            <a routerLink="/create-account" class="create-account-link">
+                Create an Account
+            </a>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- 🔹 Main Navbar -->
+<nav class="navbar">
+    <!-- Left - Logo -->
+    <div class="logo">
+        <a routerLink="/">
+            <img src="assets/logo.png" alt="logo" />
+        </a>
+    </div>
+
+    <!-- Center - Nav Links -->
+    <ul class="nav-links" [class.active]="menuOpen()">
+        <li><a routerLink="/">Home</a></li>
+        <li><a routerLink="/destinations">Destinations</a></li>
+        <li><a routerLink="/search">Search Flights</a></li>
+        <li><a routerLink="/book">Book a Flight</a></li>
+        @if (isAuthenticated() && !isAdmin()) {
+        <li><a routerLink="/my-bookings">My Bookings</a></li>
+        }
+        <li><a routerLink="/about">About Us</a></li>
+        <li><a routerLink="/contact">Contact Us</a></li>
+    </ul>
+
+    <!-- ✅ Right - Hamburger Menu -->
+    <div class="right-controls">
+        <div class="menu-toggle" (click)="toggleMenu()">
+            @if (menuOpen()) {
+            <i class="fas fa-times"></i>
+            } @else {
+            <i class="fas fa-bars"></i>
+            }
+        </div>
+    </div>
+</nav>
+}

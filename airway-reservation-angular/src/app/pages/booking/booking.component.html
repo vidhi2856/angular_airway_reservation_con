@@ -1,0 +1,213 @@
+<div class="booking-container">
+    <!-- Hero Section -->
+    <div class="hero-section">
+        <div class="overlay">
+            <h1>Booking Flight</h1>
+            <p>Home - Booking</p>
+        </div>
+    </div>
+
+    <!-- Booking Content -->
+    <div class="booking-content">
+        <!-- Left Section - Form -->
+        <div class="form-card">
+            <h2>General Information</h2>
+
+            @if (selectedFlightFromSearch) {
+            <form>
+                <label>No. of Passengers (Max: 5)</label>
+                <select [ngModel]="passengerCount" (ngModelChange)="handlePassengerCountChange($event)"
+                    name="passengerCount">
+                    @for (num of [1, 2, 3, 4, 5]; track num) {
+                    <option [value]="num">{{ num }}</option>
+                    }
+                </select>
+                <small style="display: block; margin-top: 5px; color: #666">
+                    Selected {{ selectedSeats.length }} of {{ passengerCount }} seats
+                </small>
+
+                <button type="button" class="payment-btn" (click)="checkPrice()">
+                    Check Price (${{ calculatePrice() }})
+                </button>
+            </form>
+
+            <!-- Seat Layout Section -->
+            <div class="seat-layout">
+                <div class="seat-legend">
+                    <div class="legend-item">
+                        <div class="seat available"></div>
+                        <span>Available</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="seat occupied"></div>
+                        <span>Occupied</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="seat selected"></div>
+                        <span>Selected</span>
+                    </div>
+                </div>
+
+                <h3>Platinum Class</h3>
+                <div class="rows">
+                    @for (rowData of platinumSeats; track rowData.row) {
+                    <div class="row">
+                        <div class="seats">
+                            @for (seat of rowData.seats.slice(0, 2); track seat.id) {
+                            <div class="seat" [class.occupied]="seat.isOccupied"
+                                [class.selected]="isSeatSelected(seat.id)"
+                                [class.available]="!seat.isOccupied && !isSeatSelected(seat.id)"
+                                (click)="handleSeatClick(seat.id, seat.isOccupied)" [title]="'Seat ' + seat.id">
+                                {{ seat.letter }}
+                            </div>
+                            }
+                        </div>
+                        <div class="row-number">{{ rowData.row }}</div>
+                        <div class="seats">
+                            @for (seat of rowData.seats.slice(2, 4); track seat.id) {
+                            <div class="seat" [class.occupied]="seat.isOccupied"
+                                [class.selected]="isSeatSelected(seat.id)"
+                                [class.available]="!seat.isOccupied && !isSeatSelected(seat.id)"
+                                (click)="handleSeatClick(seat.id, seat.isOccupied)" [title]="'Seat ' + seat.id">
+                                {{ seat.letter }}
+                            </div>
+                            }
+                        </div>
+                    </div>
+                    }
+                </div>
+
+                <h3>Business Class</h3>
+                <div class="rows">
+                    @for (rowData of businessSeats; track rowData.row) {
+                    <div class="row">
+                        <div class="seats">
+                            @for (seat of rowData.seats.slice(0, 2); track seat.id) {
+                            <div class="seat" [class.occupied]="seat.isOccupied"
+                                [class.selected]="isSeatSelected(seat.id)"
+                                [class.available]="!seat.isOccupied && !isSeatSelected(seat.id)"
+                                (click)="handleSeatClick(seat.id, seat.isOccupied)">
+                                {{ seat.letter }}
+                            </div>
+                            }
+                        </div>
+                        <div class="row-number">{{ rowData.row }}</div>
+                        <div class="seats">
+                            @for (seat of rowData.seats.slice(2, 4); track seat.id) {
+                            <div class="seat" [class.occupied]="seat.isOccupied"
+                                [class.selected]="isSeatSelected(seat.id)"
+                                [class.available]="!seat.isOccupied && !isSeatSelected(seat.id)"
+                                (click)="handleSeatClick(seat.id, seat.isOccupied)">
+                                {{ seat.letter }}
+                            </div>
+                            }
+                        </div>
+                    </div>
+                    }
+                </div>
+
+                <h3>Economy Class</h3>
+                <div class="rows">
+                    @for (rowData of economySeats; track rowData.row) {
+                    <div class="row">
+                        <div class="seats">
+                            @for (seat of rowData.seats.slice(0, 3); track seat.id) {
+                            <div class="seat" [class.occupied]="seat.isOccupied"
+                                [class.selected]="isSeatSelected(seat.id)"
+                                [class.available]="!seat.isOccupied && !isSeatSelected(seat.id)"
+                                (click)="handleSeatClick(seat.id, seat.isOccupied)">
+                                {{ seat.letter }}
+                            </div>
+                            }
+                        </div>
+                        <div class="row-number">{{ rowData.row }}</div>
+                        <div class="seats">
+                            @for (seat of rowData.seats.slice(3, 6); track seat.id) {
+                            <div class="seat" [class.occupied]="seat.isOccupied"
+                                [class.selected]="isSeatSelected(seat.id)"
+                                [class.available]="!seat.isOccupied && !isSeatSelected(seat.id)"
+                                (click)="handleSeatClick(seat.id, seat.isOccupied)">
+                                {{ seat.letter }}
+                            </div>
+                            }
+                        </div>
+                    </div>
+                    }
+                </div>
+            </div>
+
+            } @else {
+            <div style="text-align: center; padding: 40px; color: #666;">
+                <p>Please select a flight first to proceed with booking.</p>
+                <a routerLink="/search"
+                    style="display: inline-block; margin-top: 15px; padding: 10px 20px; background: #509ff3; color: white; border-radius: 4px; text-decoration: none;">Go
+                    to Search</a>
+            </div>
+            }
+
+            <!-- Passenger Information Section -->
+            @if (selectedFlightFromSearch) {
+            <div class="passenger-info-card">
+                <h2>Passenger Information</h2>
+                <form (ngSubmit)="createBooking()">
+                    @for (passenger of passengers; track $index) {
+                    <div class="passenger-block">
+                        <h4>Passenger {{ $index + 1 }}</h4>
+                        <label>Full Name</label>
+                        <input type="text" name="fullName{{$index}}" [(ngModel)]="passengers[$index].fullName"
+                            required />
+                        <label>Passport Number</label>
+                        <input type="text" name="passport{{$index}}" [(ngModel)]="passengers[$index].passportNumber"
+                            required />
+                        <label>Date of Birth</label>
+                        <input type="date" name="dob{{$index}}" [(ngModel)]="passengers[$index].dob" required />
+                    </div>
+                    }
+                    <label>Selected Seats</label>
+                    <input type="text" [value]="getFormattedSelectedSeats()"
+                        placeholder="Select seats from the map above" readonly required
+                        [style.backgroundColor]="selectedSeats.length > 0 ? '#e8f5e8' : '#f9f9f9'"
+                        style="cursor: not-allowed" />
+
+                    <button type="submit" class="create-btn">
+                        CREATE BOOKING
+                    </button>
+                </form>
+            </div>
+            }
+        </div>
+
+        <!-- Payment Modal -->
+        @if (showPaymentModal && currentBooking) {
+        <app-payment-modal [booking]="currentBooking" (close)="showPaymentModal = false"
+            (paymentSuccess)="handlePaymentSuccess($event)"></app-payment-modal>
+        }
+
+        <!-- Right Section - Flight Details -->
+        <div class="details-card">
+            <h2>Flight Details</h2>
+            <div class="details">
+                @if (selectedFlightFromSearch) {
+                <p><b>{{ selectedFlightFromSearch.flightNumber }}</b></p>
+                <p>{{ selectedFlightFromSearch.origin }} → {{ selectedFlightFromSearch.destination }}</p>
+                <p>
+                    <b>Departure:</b> {{ selectedFlightFromSearch.departureTime | date:'short' }}
+                </p>
+                <p>
+                    <b>Arrival:</b> {{ selectedFlightFromSearch.arrivalTime | date:'short' }}
+                </p>
+
+                <hr />
+                <p><b>Price per seat:</b> ${{ selectedFlightFromSearch.price }}</p>
+                <p><b>Passengers:</b> {{ passengerCount }}</p>
+                <p><b>Total:</b> ${{ calculatePrice() }}</p>
+                } @else {
+                <p>No specific flight selected.</p>
+                <hr />
+                <p><b>Available Seats:</b> Platinum, Business, Economy</p>
+                <p><b>Total (by class):</b> ${{ calculatePrice() }}</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>

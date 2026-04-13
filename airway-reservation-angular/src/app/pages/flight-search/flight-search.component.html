@@ -1,0 +1,251 @@
+<div class="flight-search-container">
+    <div class="search-section">
+        <h2>Search Flights</h2>
+
+        <div class="search-form">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>From</label>
+                    <input type="text" name="origin" [(ngModel)]="searchParams.origin" placeholder="Departure city" />
+                </div>
+                <div class="form-group">
+                    <label>To</label>
+                    <input type="text" name="destination" [(ngModel)]="searchParams.destination"
+                        placeholder="Destination city" />
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" name="date" [(ngModel)]="searchParams.date" />
+                </div>
+                <div class="form-group">
+                    <label>Passengers</label>
+                    <select name="passengers" [(ngModel)]="searchParams.passengers">
+                        @for (num of passengersOptions; track num) {
+                        <option [value]="num">{{ num }}</option>
+                        }
+                    </select>
+                </div>
+            </div>
+
+            <button class="search-btn" (click)="handleSearch()" [disabled]="loading()">
+                {{ loading() ? 'Searching...' : 'Search Flights' }}
+            </button>
+        </div>
+    </div>
+
+    @if (error()) {
+    <div class="error-message">
+        {{ error() }}
+    </div>
+    }
+
+    @if (hasNoMatches()) {
+    <div class="error-message">
+        No flights found matching your criteria. Try adjusting your search or browse all available flights below.
+    </div>
+    }
+
+    @if (bookingSuccess()) {
+    <div class="success-message">
+        {{ bookingSuccess() }}
+    </div>
+    }
+
+    <div class="results-section">
+        <h3>
+            {{ (searchParams.origin || searchParams.destination || searchParams.date) ? 'Search Results' : 'Available
+            Flights' }}
+        </h3>
+
+        @if (loading()) {
+        <div class="loading-message">
+            <p>Searching for flights...</p>
+        </div>
+        } @else if (flights().length === 0) {
+        <div class="no-flights">
+            <p>No flights available. Try adjusting your search criteria or check back later.</p>
+        </div>
+        } @else {
+        <div class="flights-grid">
+            @for (flight of flights(); track flight._id) {
+            <div class="flight-card">
+                <div class="flight-header">
+                    <h4>{{ flight.flightNumber }}</h4>
+                    <span class="price">${{ flight.price }}</span>
+                </div>
+
+                <div class="flight-route">
+                    <div class="route-info">
+                        <span class="city">{{ flight.origin }}</span>
+                        <span class="arrow">→</span>
+                        <span class="city">{{ flight.destination }}</span>
+                    </div>
+                </div>
+
+                @if (flight.averageRating || flight.reviewCount) {
+                <div class="flight-rating">
+                    <span>Rating: {{ flight.averageRating || 0 }} ⭐ ({{ flight.reviewCount || 0 }})</span>
+                </div>
+                }
+                <div class="flight-details">
+                    <div class="detail">
+                        <strong>Departure:</strong>
+                        <span>{{ flight.departureTime | date:'medium' }}</span>
+                    </div>
+                    <div class="detail">
+                        <strong>Arrival:</strong>
+                        <span>{{ flight.arrivalTime | date:'medium' }}</span>
+                    </div>
+                    <div class="detail">
+                        <strong>Available Seats:</strong>
+                        <span>{{ flight.seatsAvailable }}</span>
+                    </div>
+                </div>
+
+                <div class="flight-actions">
+                    @if (auth.user()) {
+                    <button class="book-btn" (click)="openBookingModal(flight)"
+                        [disabled]="flight.seatsAvailable === 0">
+                        {{ flight.seatsAvailable === 0 ? 'Sold Out' : 'Book Now' }}
+                    </button>
+                    } @else {
+                    <button class="login-btn" routerLink="/login">
+                        Login to Book
+                    </button>
+                    }
+                </div>
+            </div>
+            }
+        </div>
+        }
+    </div>
+
+    <!-- Booking Modal -->
+    @if (selectedFlight()) {
+    <div class="modal-overlay" (click)="closeBookingModal()">
+        <div class="modal-content" (click)="$event.stopPropagation()">
+            <div class="modal-header">
+                <h3>Book Flight {{ selectedFlight().flightNumber }}</h3>
+                <button (click)="closeBookingModal()">×</button>
+            </div>
+
+            <div class="booking-details">
+                <p><strong>Route:</strong> {{ selectedFlight().origin }} → {{ selectedFlight().destination }}</p>
+                <p><strong>Departure:</strong> {{ selectedFlight().departureTime | date:'medium' }}</p>
+                <p><strong>Price per seat:</strong> ${{ selectedFlight().price }}</p>
+                <p><strong>Available seats:</strong> {{ selectedFlight().seatsAvailable }}</p>
+            </div>
+
+            <div class="booking-form">
+                <div class="form-group">
+                    <label>Number of seats:</label>
+                    <select [(ngModel)]="bookingSeats">
+                        @for (num of getSeatArray(selectedFlight().seatsAvailable); track num) {
+                        <option [value]="num">{{ num }}</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="total-price">
+                    <strong>Total: ${{ selectedFlight().price * bookingSeats }}</strong>
+                </div>
+
+                <div class="modal-actions">
+                    <button class="confirm-btn" (click)="handleBooking()" [disabled]="bookingLoading()">
+                        {{ bookingLoading() ? 'Booking...' : 'Confirm Booking' }}
+                    </button>
+                    <button class="cancel-btn" (click)="closeBookingModal()">
+                        Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    }
+
+    <!-- Payment Modal -->
+    @if (showPayment() && lastBooking()) {
+    <div class="modal-overlay" (click)="!paymentLoading() && (showPayment.set(false))">
+        <div class="modal-content" (click)="$event.stopPropagation()">
+            <div class="modal-header">
+                <h3>Complete Payment</h3>
+                <button [disabled]="paymentLoading()" (click)="showPayment.set(false)">×</button>
+            </div>
+            <div class="booking-details">
+                <p><strong>Booking:</strong> {{ lastBooking()._id | slice:-6 }}</p>
+                <p><strong>Total Amount:</strong> ${{ lastBooking().totalPrice }}</p>
+            </div>
+            @if (paymentError()) {
+            <div class="error-message">{{ paymentError() }}</div>
+            }
+            <div class="booking-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Card Number</label>
+                        <input [(ngModel)]="paymentForm.cardNumber" placeholder="4111 1111 1111 1111" />
+                    </div>
+                    <div class="form-group">
+                        <label>Name on Card</label>
+                        <input [(ngModel)]="paymentForm.cardholderName" placeholder="John Doe" />
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Expiry Month</label>
+                        <input [(ngModel)]="paymentForm.expiryMonth" placeholder="MM" />
+                    </div>
+                    <div class="form-group">
+                        <label>Expiry Year</label>
+                        <input [(ngModel)]="paymentForm.expiryYear" placeholder="YYYY" />
+                    </div>
+                    <div class="form-group">
+                        <label>Method</label>
+                        <select [(ngModel)]="paymentForm.paymentMethod">
+                            <option value="credit_card">Credit Card</option>
+                            <option value="debit_card">Debit Card</option>
+                        </select>
+                    </div>
+                </div>
+                <!-- Billing fields simplified for brevity but matching functionality -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Billing Name</label>
+                        <input [(ngModel)]="paymentForm.billingAddress.name">
+                    </div>
+                    <div class="form-group">
+                        <label>Billing Email</label>
+                        <input [(ngModel)]="paymentForm.billingAddress.email">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Address</label>
+                        <input [(ngModel)]="paymentForm.billingAddress.address" />
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>City</label><input [(ngModel)]="paymentForm.billingAddress.city">
+                    </div>
+                    <div class="form-group"><label>State</label><input [(ngModel)]="paymentForm.billingAddress.state">
+                    </div>
+                    <div class="form-group"><label>ZIP</label><input [(ngModel)]="paymentForm.billingAddress.zipCode">
+                    </div>
+                    <div class="form-group"><label>Country</label><input
+                            [(ngModel)]="paymentForm.billingAddress.country"></div>
+                </div>
+
+                <div class="modal-actions">
+                    <button class="confirm-btn" (click)="submitPayment()" [disabled]="paymentLoading()">
+                        {{ paymentLoading() ? 'Processing...' : 'Pay Now' }}
+                    </button>
+                    <button class="cancel-btn" (click)="showPayment.set(false)"
+                        [disabled]="paymentLoading()">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    }
+</div>

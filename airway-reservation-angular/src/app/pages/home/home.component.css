@@ -1,0 +1,339 @@
+/* Hero Section */
+
+.hero {
+    /* Background fallback or base color */
+    background-color: #333;
+    height: 90vh;
+    position: relative;
+    overflow: hidden; /* Ensure video doesn't spill out */
+}
+
+.hero-video {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+}
+
+.hero-overlay {
+    background: rgba(0, 0, 0, 0.4);
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 1;
+}
+
+.hero-content {
+    color: white;
+    text-align: center;
+    max-width: 700px;
+    padding: 20px;
+}
+
+.hero-buttons {
+    margin-top: 20px;
+}
+
+.btn-primary {
+    background: #509ff3;
+    color: white;
+    padding: 10px 20px;
+    margin: 5px;
+    border: none;
+    cursor: pointer;
+    border-radius: 5px;
+}
+
+.btn-outline {
+    background: transparent;
+    border: 2px solid white;
+    color: white;
+    padding: 10px 20px;
+    margin: 5px;
+    cursor: pointer;
+    border-radius: 5px;
+}
+
+
+/* Search Section */
+
+.search-section {
+    position: relative;
+    margin-top: -40px;
+    z-index: 10;
+    display: flex;
+    justify-content: center;
+    padding: 0 15px;
+}
+
+.search-box {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+}
+
+.search-box select,
+.search-box input {
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    min-width: 180px;
+    flex: 1;
+}
+
+.btn-search {
+    background: #509ff3;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    cursor: pointer;
+    border-radius: 5px;
+}
+
+
+/* Features Section */
+
+.features-section {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    padding: 40px 20px;
+    background: #f9f9f9;
+    flex-wrap: wrap;
+}
+
+.feature-card {
+    max-width: 250px;
+    text-align: center;
+}
+
+.icon-circle {
+    background: #509ff3;
+    color: white;
+    font-size: 24px;
+    padding: 15px;
+    border-radius: 50%;
+    display: inline-block;
+    margin-bottom: 10px;
+}
+
+
+/* About Section */
+
+.about-section {
+    padding: 80px 20px;
+    background: #f8f9fa;
+}
+
+.about-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 40px;
+    max-width: 1200px;
+    margin: auto;
+    flex-wrap: wrap;
+}
+
+.about-image img {
+    width: 500px;
+    max-width: 100%;
+    border-radius: 5px;
+}
+
+.about-content {
+    flex: 1;
+    min-width: 300px;
+}
+
+.about-content h2 {
+    font-size: 2rem;
+    font-weight: bold;
+    margin-bottom: 15px;
+}
+
+.about-content p {
+    margin-bottom: 15px;
+    color: #555;
+    line-height: 1.6;
+}
+
+.btn-discover {
+    background: #509ff3;
+    color: white;
+    padding: 12px 25px;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+    border-radius: 4px;
+    transition: background 0.3s;
+}
+
+.btn-discover:hover {
+    background: #509ff3;
+}
+
+
+/* Upcoming Flights */
+
+.upcoming-flights-section {
+    padding: 40px 20px;
+    background-color: #f9f9f9;
+}
+
+.upcoming-flights-section h2 {
+    text-align: center;
+    margin-bottom: 30px;
+    font-size: 28px;
+    color: #333;
+}
+
+.flights-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    /* ✅ ye 3 column banata hai */
+    gap: 20px;
+    justify-items: center;
+}
+
+.flight-card {
+    background-color: #fff;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    width: 100%;
+    max-width: 280px;
+    transition: transform 0.3s;
+}
+
+.flight-card:hover {
+    transform: translateY(-5px);
+}
+
+.flight-img {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+}
+
+.flight-info {
+    padding: 15px;
+}
+
+.flight-info h3 {
+    margin: 0 0 10px 0;
+    font-size: 18px;
+    color: #111;
+}
+
+.flight-info p {
+    margin: 4px 0;
+    color: #555;
+    font-size: 14px;
+}
+
+
+/* Happy Passengers Section */
+
+.full-width-section {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    background-color: white;
+}
+
+.image-container img {
+    width: 100%;
+    height: 80vh;
+    object-fit: cover;
+}
+
+.content-container {
+    text-align: center;
+    padding: 3rem 2rem;
+    max-width: 900px;
+    margin: auto;
+}
+
+.content-container h2 {
+    font-size: 2rem;
+    font-weight: bold;
+}
+
+.content-container h2 span {
+    color: #509ff3;
+}
+
+.sub-text {
+    margin-top: 0.8rem;
+    font-size: 1rem;
+    color: #666;
+}
+
+.review-text {
+    margin-top: 1.5rem;
+    font-weight: bold;
+    color: #333;
+}
+
+
+/* Responsive Media Queries */
+
+@media (max-width: 1024px) {
+    .flights-container {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .hero {
+        height: 70vh;
+    }
+    .search-box {
+        flex-direction: column;
+        width: 100%;
+    }
+    .about-container {
+        flex-direction: column;
+        text-align: center;
+    }
+    .flights-container {
+        grid-template-columns: 1fr;
+    }
+    .image-container img {
+        height: 50vh;
+    }
+    .content-container {
+        padding: 2rem 1rem;
+    }
+    .content-container h2 {
+        font-size: 1.5rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .hero-content h1 {
+        font-size: 1.6rem;
+    }
+    .btn-primary,
+    .btn-outline,
+    .btn-search,
+    .btn-discover {
+        width: 100%;
+        margin: 8px 0;
+    }
+    .search-box select,
+    .search-box input {
+        min-width: 100%;
+    }
+}

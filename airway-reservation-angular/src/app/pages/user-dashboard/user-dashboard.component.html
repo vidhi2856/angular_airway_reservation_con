@@ -1,0 +1,225 @@
+<div class="user-dashboard">
+    <div class="dashboard-header">
+        <h1>
+            {{ mode === 'bookings' ? 'My Bookings' : 'Welcome, ' + (auth.user()?.name || 'User') + '!' }}
+        </h1>
+    </div>
+
+    @if (message) {
+    <div class="message" [class.success]="message.includes('successful')"
+        [class.error]="!message.includes('successful')">
+        {{ message }}
+    </div>
+    }
+
+    <div class="dashboard-content">
+        <div class="dashboard-main">
+            @if (mode !== 'bookings') {
+            <div class="profile-section">
+                <h2>Profile Information</h2>
+                <form (ngSubmit)="handleProfileUpdate()" class="profile-form">
+                    <div class="form-group">
+                        <label>Name:</label>
+                        <input type="text" [(ngModel)]="profileData.name" name="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email:</label>
+                        <input type="email" [(ngModel)]="profileData.email" name="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone:</label>
+                        <input type="tel" [(ngModel)]="profileData.phone" name="phone">
+                    </div>
+                    <div class="form-group">
+                        <label>Address:</label>
+                        <textarea [(ngModel)]="profileData.address" name="address" rows="3"></textarea>
+                    </div>
+                    <button type="submit" [disabled]="profileLoading" class="update-btn">
+                        {{ profileLoading ? 'Updating...' : 'Update Profile' }}
+                    </button>
+                </form>
+
+                <h2 style="margin-top: 2rem;">Change Password</h2>
+                <form (ngSubmit)="handleChangePassword()" class="profile-form">
+                    <div class="form-group">
+                        <label>Current Password:</label>
+                        <input type="password" [(ngModel)]="pwdForm.currentPassword" name="currentPassword" required>
+                    </div>
+                    <div class="form-group">
+                        <label>New Password:</label>
+                        <input type="password" [(ngModel)]="pwdForm.newPassword" name="newPassword" minlength="6"
+                            required>
+                    </div>
+                    <div class="form-group">
+                        <label>Confirm New Password:</label>
+                        <input type="password" [(ngModel)]="pwdForm.confirmPassword" name="confirmPassword"
+                            minlength="6" required>
+                    </div>
+                    <button type="submit" [disabled]="passwordLoading" class="update-btn">
+                        {{ passwordLoading ? 'Updating...' : 'Change Password' }}
+                    </button>
+                </form>
+            </div>
+            }
+
+            @if (mode === 'bookings') {
+            <div class="bookings-section" style="margin-top: 1rem;">
+                <h2>My Bookings</h2>
+
+                @if (error) {
+                <div class="message error" style="margin-bottom: 1rem;">
+                    {{ error }}
+                </div>
+                }
+
+                @if (bookingsLoading) {
+                <div class="loading">Loading bookings...</div>
+                } @else {
+                <!-- Summary Stats -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-title">Total Bookings</div>
+                        <div class="stat-value">{{ totalBookings }}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-title">Confirmed</div>
+                        <div class="stat-value" style="color: #0369a1;">{{ confirmedBookings }}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-title">Paid</div>
+                        <div class="stat-value" style="color: #15803d;">{{ paidBookings }}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-title">Cancelled</div>
+                        <div class="stat-value" style="color: #b91c1c;">{{ cancelledBookings }}</div>
+                    </div>
+                </div>
+
+                <div class="bookings-grid">
+                    @for (booking of bookings; track booking._id) {
+                    <div class="booking-card">
+                        <div class="booking-header">
+                            <h3>{{ booking.flight?.flightNumber || 'Flight' }}</h3>
+                            <span class="status-badge"
+                                [ngClass]="getStatusBadgeClass((booking.paymentStatus || booking.status))">
+                                {{ getStatusLabel((booking.paymentStatus || booking.status)) }}
+                            </span>
+                        </div>
+                        <div class="booking-details">
+                            <p><strong>Route:</strong> {{ booking.flight?.origin }} → {{ booking.flight?.destination }}
+                            </p>
+                            <p><strong>Date:</strong> {{ booking.flight?.departureTime | date }}</p>
+                            <p><strong>Seats:</strong> {{ booking.seats }}</p>
+                            <p><strong>Total:</strong> ${{ booking.totalPrice }}</p>
+                            @if (booking.status === 'cancelled' && booking.cancelReason) {
+                            <p style="color: #b91c1c; margin-top: 6px;"><strong>Cancellation Reason:</strong> {{
+                                booking.cancelReason }}</p>
+                            }
+                        </div>
+                        <div class="booking-actions" style="display: flex; gap: 8px; flex-wrap: wrap;">
+                            @if (booking.status !== 'cancelled') {
+                            @if ((booking.paymentStatus) !== 'paid') {
+                            <button class="pay-btn" (click)="handlePayment(booking)">Pay Now</button>
+                            <button class="add-btn" title="Download ticket (PDF) — Payment Pending"
+                                (click)="viewTicket(booking, true, 'unpaid'); handlePayment(booking)">
+                                Download Ticket
+                            </button>
+                            } @else {
+                            <button class="edit-btn" (click)="viewTicket(booking, false, 'paid')">View Ticket</button>
+                            <button class="add-btn" (click)="viewTicket(booking, true, 'paid')">Download Ticket</button>
+                            <button class="edit-btn" (click)="loadPaymentDetails(booking._id)">View Payment
+                                Details</button>
+                            }
+                            <button class="delete-btn"
+                                style="background:#fef2f2; color:#b91c1c; padding:8px 12px; border:none; border-radius:6px; cursor:pointer; font-weight:500;"
+                                (click)="handleCancelBooking(booking)">Cancel Booking</button>
+                            } @else {
+                            <!-- Cancelled actions -->
+                            <button class="edit-btn"
+                                style="background:#f3f4f6; color:#4b5563; border-color:#d1d5db; cursor:not-allowed;"
+                                disabled>Booking Cancelled</button>
+                            }
+                        </div>
+
+                        @if (paymentsByBooking[booking._id]) {
+                        <div class="payment-details" style="margin-top: 10px;">
+                            <h4>Payment Details</h4>
+                            @for (p of paymentsByBooking[booking._id]; track $index) {
+                            <div class="payment-row">
+                                <p><strong>Transaction ID:</strong> {{ p.transactionId || p._id }}</p>
+                                <p><strong>Method:</strong> {{ p.paymentMethod || p.method }}</p>
+                                <p><strong>Status:</strong> {{ p.status }}</p>
+                                <p><strong>Amount:</strong> ${{ p.amount }}</p>
+                                @if (p.createdAt) {
+                                <p><strong>Paid On:</strong> {{ p.createdAt | date:'medium' }}</p>
+                                }
+                            </div>
+                            }
+                        </div>
+                        }
+                    </div>
+                    }
+                </div>
+                @if (!bookingsLoading && bookings.length === 0) {
+                <div class="no-data">
+                    <p>No bookings yet.</p>
+                </div>
+                }
+                }
+            </div>
+            }
+
+            @if (mode === 'messages') {
+            <div class="messages-section" style="margin-top: 1rem;">
+                <h2>My Messages</h2>
+
+                @if (error) {
+                <div class="message error" style="margin-bottom: 1rem;">
+                    {{ error }}
+                </div>
+                }
+
+                @if (messagesLoading) {
+                <div class="loading">Loading messages...</div>
+                } @else {
+                <div class="messages-grid">
+                    @for (msg of messages; track msg._id) {
+                    <div class="message-card">
+                        <div class="message-header">
+                            <h3>Subject: {{ msg.subject }}</h3>
+                            <span class="status-badge"
+                                [ngClass]="{'status-confirmed': msg.status === 'responded', 'status-pending': msg.status !== 'responded'}">
+                                {{ msg.status === 'responded' ? 'Responded' : 'Waiting for Reply' }}
+                            </span>
+                        </div>
+                        <div class="message-details">
+                            <p><strong>Sent On:</strong> {{ msg.createdAt | date:'medium' }}</p>
+                            <p style="margin-top: 8px; color: #374151;"><strong>Your Message:</strong><br />
+                                {{ msg.message }}
+                            </p>
+                        </div>
+
+                        @if (msg.replyMessage) {
+                        <div class="admin-reply">
+                            <h4>Admin Reply</h4>
+                            <p><strong>Replied On:</strong> {{ msg.repliedAt | date:'medium' }}</p>
+                            <p style="margin-top: 8px;">{{ msg.replyMessage }}</p>
+                        </div>
+                        }
+                    </div>
+                    }
+
+                    @if (messages.length === 0) {
+                    <div class="no-data">
+                        <p>You have no messages yet. Use the Contact Us page to send an inquiry.</p>
+                        <a routerLink="/contact" class="add-btn"
+                            style="text-decoration: none; display: inline-block; margin-top: 12px;">Contact Support</a>
+                    </div>
+                    }
+                </div>
+                }
+            </div>
+            }
+        </div>
+    </div>
+</div>
